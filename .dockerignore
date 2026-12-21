@@ -1,0 +1,16 @@
+.git
+.github
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.db*
+**/*.sqlite*
+**/instance
+**/.venv
+**/venv
+**/__pycache__
+.pytest_cache
+.coverage*
+coverage.xml
+htmlcov

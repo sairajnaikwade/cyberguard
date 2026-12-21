@@ -13,7 +13,6 @@ COPY . .
 
 ENV FLASK_APP=app.py
 ENV FLASK_DEBUG=false
-ENV SECRET_KEY=change-me-in-production
 
 EXPOSE 5000
 

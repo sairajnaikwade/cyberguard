@@ -8,9 +8,9 @@ services:
   cyberguard:
     build: .
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
     environment:
-      - SECRET_KEY=change-me-in-production
+      - SECRET_KEY=${SECRET_KEY:?Set SECRET_KEY before starting Compose}
       - FLASK_DEBUG=false
       - CELERY_BROKER_URL=redis://redis:6379/0
       - CELERY_RESULT_BACKEND=redis://redis:6379/0
@@ -27,7 +27,7 @@ services:
     build: .
     command: celery -A celery_worker.celery_app worker --loglevel=info
     environment:
-      - SECRET_KEY=change-me-in-production
+      - SECRET_KEY=${SECRET_KEY:?Set SECRET_KEY before starting Compose}
       - FLASK_DEBUG=false
       - CELERY_BROKER_URL=redis://redis:6379/0
       - CELERY_RESULT_BACKEND=redis://redis:6379/0

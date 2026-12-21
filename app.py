@@ -13,6 +13,7 @@ from celery import Celery, Task
 from extensions import limiter
 from flask_limiter.errors import RateLimitExceeded
 import os
+from session_config import session_key
 
 def celery_init_app(app: Flask) -> Celery:
     class FlaskTask(Task):
@@ -29,7 +30,7 @@ def celery_init_app(app: Flask) -> Celery:
 
 def create_app():
     app = Flask(__name__)
-    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'cyberguard-dev-secret-change-in-prod')
+    app.config['SECRET_KEY'] = session_key()
     app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
         'DATABASE_URL', 'sqlite:///cyberguard.db'
     )
