@@ -6,9 +6,13 @@ on:
   pull_request:
     branches: [ main, master ]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     services:
       redis:
@@ -28,7 +32,7 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
-        python-path: '3.12'
+        python-version: '3.12'
         cache: 'pip'
 
     - name: Install system dependencies
@@ -43,7 +47,7 @@ jobs:
 
     - name: Run test suite with coverage
       run: |
-        pytest --cov=. --cov-report=xml tests/
+        python -m pytest --cov=. --cov-report=term-missing --cov-report=xml tests/
 
     - name: Upload coverage report
       uses: actions/upload-artifact@v4

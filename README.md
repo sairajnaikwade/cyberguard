@@ -6,10 +6,13 @@ An asynchronous, full-stack network vulnerability scanner and threat intelligenc
 ![Flask](https://img.shields.io/badge/Flask-3.0-green?style=for-the-badge&logo=flask)
 ![Celery](https://img.shields.io/badge/Celery-5.3-green?style=for-the-badge&logo=celery)
 ![CI Build](https://github.com/sairajnaikwade/cyberguard/actions/workflows/ci.yml/badge.svg?style=for-the-badge)
-![Test Coverage](https://img.shields.io/badge/Coverage-99%25-brightgreen?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)
 
 ---
+
+[Setup](#installation--setup) · [Docker](#docker-deployment) · [Test runs](https://github.com/sairajnaikwade/cyberguard/actions/workflows/ci.yml) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+> **Upgrading?** Set a fresh `SECRET_KEY` before restarting. Previous default keys are rejected. Compose now publishes the dashboard on localhost only. See the [upgrade notes](SECURITY.md#upgrading-from-an-older-configuration).
 
 ## ⚠ Legal Disclaimer
 
@@ -83,12 +86,15 @@ graph TD
    cd cyberguard
    ```
 
-2. **Configure Environment Variables**
-   Create a `.env` file from the example template:
-   ```bash
-   cp .env.example .env
+2. **Set a private session key**
+
+   Generate a key once per installation.
+
+   ```sh
+   python -c "import secrets; print(secrets.token_hex(32))"
    ```
-   Open `.env` and fill in the required variables (e.g., `SECRET_KEY`, `SHODAN_API_KEY`, and `SMTP` configs).
+
+   Save the output privately. For local development set the same value in each terminal before starting Flask, migrations or workers. In Bash use `export SECRET_KEY='your-generated-value'`. In PowerShell use `$env:SECRET_KEY = 'your-generated-value'`. Replace the example text. Do not commit the key. See [.env.example](.env.example) for optional settings. Local processes read environment variables directly.
 
 3. **Install Dependencies**
    It is recommended to run the app inside a virtual environment:
@@ -121,15 +127,15 @@ graph TD
 
 ## Docker Deployment
 
-Alternatively, you can run the complete stack (Flask, Celery, and Redis) using Docker Compose:
+Copy `.env.example` to `.env` if you do not already have one. Set `SECRET_KEY` to the generated value. Compose reads it from the shell or the local file. Validate without printing resolved secrets.
 
-```bash
+```sh
+docker compose config --quiet
 docker compose up --build -d
+docker compose ps
 ```
 
-Ensure Nmap is available on the host machine or that raw network sockets capabilities are mapped to the scanning container.
-
----
+Open http://127.0.0.1:5000 on the host. This configuration is for local development. Stop with `docker compose down`. The local `instance/` directory persists across restarts.
 
 ## Test Suite & Quality Gates
 
@@ -141,32 +147,15 @@ To execute the pytest suite with code coverage:
 pytest --cov=. --cov-report=term-missing tests/
 ```
 
-### Test Output and Coverage Status
-```text
-Name                              Stmts   Miss  Cover   Missing
----------------------------------------------------------------
-app.py                               73      2    97%   114-115
-celery_worker.py                      7      1    86%   9
-extensions.py                         3      0   100%
-models.py                            92      4    96%   31, 82, 93, 121
-routes/__init__.py                    0      0   100%
-routes/admin.py                      45      0   100%
-routes/auth.py                       62      5    92%   20, 49, 51, 55, 57
-routes/reports.py                    95      0   100%
-routes/scanner.py                   106      1    99%   34
-scanner_engine.py                   201      3    99%   137, 152, 257
-tests/conftest.py                    51      0   100%
-tests/test_advanced_features.py     319      0   100%
-tests/test_auth.py                   30      0   100%
-tests/test_models.py                 35      0   100%
-tests/test_scanner.py                79      0   100%
----------------------------------------------------------------
-TOTAL                              1198     16    99%
+### Verify session configuration
 
-======================= 52 passed, 96 warnings in 8.83s =======================
+Run these isolated tests from the repository root with Python alone.
+
+```sh
+python -m unittest discover -s tests -p test_session_config.py -v
 ```
 
----
+For full results, open [CyberGuard CI](https://github.com/sairajnaikwade/cyberguard/actions/workflows/ci.yml) and select the run matching your commit. Successful runs publish a `coverage-report` artifact.
 
 ## License
 
